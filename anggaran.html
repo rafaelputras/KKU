@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory App</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f4f6fb; min-height: 100vh; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ─── LOGIN ─── */
+  #loginPage {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  #loginPage.active { display: flex; }
+  .login-box {
+    background: #fff;
+    border-radius: 18px;
+    padding: 44px 40px;
+    width: 380px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+  }
+  .login-logo {
+    width: 48px; height: 48px;
+    background: #2c5364;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+  }
+  .login-logo svg { width: 26px; height: 26px; fill: white; }
+  .login-box h1 { font-size: 22px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+  .login-box .sub { font-size: 13px; color: #999; margin-bottom: 32px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 11px; font-weight: 700; color: #555; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .form-group input {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid #e0e0e0; border-radius: 9px;
+    font-size: 14px; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    color: #222;
+  }
+  .form-group input:focus { border-color: #2c5364; box-shadow: 0 0 0 3px rgba(44,83,100,0.1); }
+  .btn-login {
+    width: 100%; padding: 13px;
+    background: #2c5364; color: white;
+    border: none; border-radius: 9px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 4px;
+  }
+  .btn-login:hover { background: #203a43; }
+  .btn-login:active { transform: scale(0.98); }
+  .error-msg { color: #e74c3c; font-size: 13px; margin-top: 12px; text-align: center; display: none; }
+
+  /* ─── NAVBAR ─── */
+  .navbar {
+    background: #2c5364; color: white;
+    padding: 0 28px; height: 58px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .navbar .brand { font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
+  .navbar .brand span { opacity: 0.6; font-weight: 400; font-size: 13px; margin-left: 8px; }
+  .user-area { display: flex; align-items: center; gap: 14px; }
+  .user-badge {
+    background: rgba(255,255,255,0.18);
+    border-radius: 20px; padding: 5px 14px;
+    font-size: 13px; font-weight: 600; text-transform: capitalize;
+  }
+  .btn-logout {
+    background: transparent; border: 1.5px solid rgba(255,255,255,0.4);
+    color: white; padding: 5px 14px; border-radius: 7px;
+    cursor: pointer; font-size: 12px; font-weight: 600;
+    transition: background 0.2s;
+  }
+  .btn-logout:hover { background: rgba(255,255,255,0.15); }
+
+  /* ─── TABS ─── */
+  .tab-bar {
+    background: white; border-bottom: 1.5px solid #e8eaf0;
+    padding: 0 28px; display: flex; gap: 4px; overflow-x: auto;
+  }
+  .tab {
+    padding: 14px 18px; font-size: 13px; font-weight: 600;
+    color: #999; cursor: pointer; border-bottom: 2.5px solid transparent;
+    transition: color 0.2s, border-color 0.2s; white-space: nowrap;
+  }
+  .tab:hover { color: #2c5364; }
+  .tab.active { color: #2c5364; border-bottom-color: #2c5364; }
+
+  /* ─── CONTENT ─── */
+  .content { padding: 32px 28px; max-width: 1000px; margin: 0 auto; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ─── CARDS & FORMS ─── */
+  .section-title { font-size: 18px; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+  .section-sub { font-size: 13px; color: #999; margin-bottom: 28px; }
+  .card {
+    background: white; border-radius: 14px;
+    padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin-bottom: 24px;
+  }
+  .form-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 14px; align-items: end; margin-bottom: 16px; }
+  .f-group label { display: block; font-size: 11px; font-weight: 700; color: #666; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .f-group input, .f-group select {
+    width: 100%; padding: 10px 12px; border: 1.5px solid #e0e0e0; border-radius: 8px;
+    font-size: 14px; outline: none; background: white;
+  }
+  .btn-add {
+    background: #2c5364; color: white; border: none; border-radius: 8px;
+    padding: 10px 22px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%;
+  }
+
+  /* ─── TABLES ─── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th { padding: 12px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; border-bottom: 1.5px solid #e8eaf0; }
+  tbody td { padding: 12px; border-bottom: 1px solid #f0f2f5; }
+  .btn-edit { background: #fff3cd; color: #f39c12; border: none; padding: 5px 8px; border-radius: 6px; cursor: pointer; margin-right: 4px; font-size: 12px; }
+  .btn-del { background: #fdecea; color: #e74c3c; border: none; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+
+  /* ─── DANA & DASHBOARD ─── */
+  .dana-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+  .dana-box { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); flex: 1; min-width: 200px; }
+  .dana-box .label { font-size: 12px; color: #999; text-transform: uppercase; font-weight: 700; }
+  .dana-box .val { font-size: 24px; font-weight: 800; color: #2c5364; margin-top: 5px; }
+  .sisa-val.positif { color: #27ae60; }
+  .sisa-val.negatif { color: #e74c3c; }
+  .grand-total-bar { background: #2c5364; color: white; border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+</style>
+</head>
+<body>
+
+<div id="loginPage" class="page active">
+  <div class="login-box">
+    <h1>Inventory App</h1>
+    <div class="form-group"><label>Username</label><input type="text" id="inputUser"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="inputPass"></div>
+    <button class="btn-login" onclick="doLogin()">Masuk</button>
+    <p class="error-msg" id="errMsg">Username atau password salah.</p>
+  </div>
+</div>
+
+<div id="mainPage" class="page">
+  <div class="navbar">
+    <div class="brand">Inventory App</div>
+    <div class="user-area"><div class="user-badge" id="navUser"></div><button class="btn-logout" onclick="doLogout()">Keluar</button></div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('inputTab', this)">Input Pribadi</div>
+    <div class="tab" onclick="switchTab('danaTab', this)">Dana Kelompok</div>
+    <!-- Tab Dashboard Semua sekarang bisa dilihat semua orang -->
+    <div class="tab" onclick="switchTab('dashTab', this)">Dashboard Semua</div>
+  </div>
+
+  <div class="content">
+    <!-- TAB: PRIBADI -->
+    <div class="tab-content active" id="inputTab">
+      <div class="section-title">Barang Saya</div>
+      <p class="section-sub" id="inputSub"></p>
+      <div class="card" id="formPribadi"></div>
+      <div class="card"><div class="table-wrap"><table id="tablePribadi"></table></div></div>
+    </div>
+
+    <!-- TAB: KELOMPOK -->
+    <div class="tab-content" id="danaTab">
+      <div class="dana-header">
+        <div class="dana-box"><div class="label">Total Dana</div><div class="val">Rp 4.200.000</div></div>
+        <div class="dana-box"><div class="label">Sisa Dana</div><div class="val" id="sisaDanaGlobal"></div></div>
+      </div>
+      <div class="section-title">Input Barang Kelompok</div>
+      <p class="section-sub">Semua orang bisa mengisi kebutuhan kelompok di sini.</p>
+      <div class="card" id="formKelompok"></div>
+      <div class="section-title">Daftar Belanja Kelompok</div>
+      <div class="card"><div class="table-wrap"><table id="tableKelompok"></table></div></div>
+    </div>
+
+    <!-- TAB: DASHBOARD SEMUA -->
+    <div class="tab-content" id="dashTab">
+      <div class="section-title">Ringkasan Semua User & Anggaran</div>
+      
+      <div class="grand-total-bar" style="flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; font-size: 15px;">
+          <span>Total Anggaran</span>
+          <span>Rp 4.200.000</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 15px;">
+          <span>Total Terpakai (Pribadi + Kelompok)</span>
+          <span id="grandTotal"></span>
+        </div>
+        <div style="height: 1.5px; background: rgba(255,255,255,0.2); margin: 4px 0;"></div>
+        <div style="display: flex; justify-content: space-between; font-size: 22px; font-weight: 800;">
+          <span>Sisa Anggaran</span>
+          <span id="sisaAnggaranDash"></span>
+        </div>
+      </div>
+
+      <div id="allUserData"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const USERS = { berly:'berly123', manda:'manda123', paul:'paul123', fadel:'fadel123', bayu:'bayu123', kiss:'kiss123' };
+  const TOTAL_DANA = 4200000;
+  let currentUser = null;
+
+  function formatRp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+  function getData(key) { return JSON.parse(localStorage.getItem('inv_' + key) || '[]'); }
+  function saveData(key, arr) { localStorage.setItem('inv_' + key, JSON.stringify(arr)); }
+
+  function createForm(targetId, type) {
+    document.getElementById(targetId).innerHTML = `
+      <div class="form-row">
+        <div class="f-group"><label>Nama Barang</label><input type="text" id="n_${type}"></div>
+        <div class="f-group"><label>Jumlah</label><input type="number" id="j_${type}"></div>
+        <div class="f-group"><label>Satuan</label><select id="s_${type}"><option>pcs</option><option>porsi</option><option>set</option></select></div>
+        <div class="f-group"><label>Harga</label><input type="number" id="h_${type}"></div>
+      </div>
+      <button class="btn-add" onclick="addItem('${type}')">+ Tambah</button>`;
+  }
+
+  function addItem(type) {
+    const nama = document.getElementById(`n_${type}`).value;
+    const qty = parseFloat(document.getElementById(`j_${type}`).value);
+    const sat = document.getElementById(`s_${type}`).value;
+    const hrg = parseFloat(document.getElementById(`h_${type}`).value);
+    if(!nama || !qty || !hrg) return alert('Isi semua field!');
+
+    const key = (type === 'klmpk') ? 'kelompok_bersama' : currentUser;
+    const data = getData(key);
+    data.push({ id: Date.now(), user: currentUser, nama, qty, sat, hrg });
+    saveData(key, data);
+    
+    document.getElementById(`n_${type}`).value = '';
+    document.getElementById(`j_${type}`).value = '';
+    document.getElementById(`h_${type}`).value = '';
+    renderAll();
+  }
+
+  function deleteItem(key, id) {
+    if(confirm("Yakin ingin menghapus barang ini?")) {
+      saveData(key, getData(key).filter(x => x.id !== id));
+      renderAll();
+    }
+  }
+
+  function editItem(key, id) {
+    const data = getData(key);
+    const item = data.find(x => x.id === id);
+    if(!item) return;
+
+    const newNama = prompt("Edit Nama Barang:", item.nama);
+    if(newNama === null) return; 
+
+    const newQty = prompt("Edit Jumlah:", item.qty);
+    if(newQty === null) return;
+
+    const newSat = prompt("Edit Satuan (pcs/porsi/set):", item.sat);
+    if(newSat === null) return;
+
+    const newHrg = prompt("Edit Harga Satuan:", item.hrg);
+    if(newHrg === null) return;
+
+    const updatedData = data.map(x => {
+      if(x.id === id) {
+        return { 
+          ...x, 
+          nama: newNama || item.nama, 
+          qty: parseFloat(newQty) || item.qty, 
+          sat: newSat || item.sat, 
+          hrg: parseFloat(newHrg) || item.hrg 
+        };
+      }
+      return x;
+    });
+
+    saveData(key, updatedData);
+    renderAll();
+  }
+
+  // Parameter ke-4 'canAction' untuk menentukan apakah tombol edit/hapus ditampilkan
+  function renderTable(targetId, key, showUser = false, canAction = true) {
+    const data = getData(key);
+    let total = 0;
+    let html = `<thead><tr><th>#</th>${showUser?'<th>User</th>':''}<th>Barang</th><th>Qty</th><th>Harga</th><th>Subtotal</th><th>Aksi</th></tr></thead><tbody>`;
+    
+    data.forEach((item, i) => {
+      const sub = item.qty * item.hrg;
+      total += sub;
+      html += `<tr>
+                 <td>${i+1}</td>
+                 ${showUser ? `<td><b>${item.user}</b></td>` : ''}
+                 <td>${item.nama}</td>
+                 <td>${item.qty} ${item.sat}</td>
+                 <td>${formatRp(item.hrg)}</td>
+                 <td>${formatRp(sub)}</td>
+                 <td>
+                   ${canAction ? `<button class="btn-edit" onclick="editItem('${key}', ${item.id})">✏️</button><button class="btn-del" onclick="deleteItem('${key}', ${item.id})">❌</button>` : '-'}
+                 </td>
+               </tr>`;
+    });
+    
+    html += `</tbody>`;
+
+    if(targetId) {
+        document.getElementById(targetId).innerHTML = html;
+        return total; 
+    } else {
+        return html; 
+    }
+  }
+
+  function renderAll() {
+    // Render tabel untuk tab pribadi & kelompok
+    const tPribadi = renderTable('tablePribadi', currentUser);
+    const tKelompok = renderTable('tableKelompok', 'kelompok_bersama', true);
+    
+    // Kalkulasi Total Semua Data
+    let totalSemuaUser = 0;
+    Object.keys(USERS).forEach(u => getData(u).forEach(i => totalSemuaUser += (i.qty * i.hrg)));
+    
+    const grandTotal = totalSemuaUser + tKelompok;
+    const sisa = TOTAL_DANA - grandTotal;
+
+    // Update sisa dana di Tab Dana Kelompok
+    const sisaEl = document.getElementById('sisaDanaGlobal');
+    sisaEl.textContent = formatRp(sisa);
+    sisaEl.className = 'val sisa-val ' + (sisa >= 0 ? 'positif' : 'negatif');
+    
+    // Render Tab Dashboard (sekarang jalan untuk semua user)
+    document.getElementById('grandTotal').textContent = formatRp(grandTotal);
+    document.getElementById('sisaAnggaranDash').textContent = formatRp(sisa);
+    document.getElementById('sisaAnggaranDash').style.color = sisa >= 0 ? '#2ecc71' : '#ff7675'; 
+
+    let htmlDash = '';
+    
+    // Rincian Belanja Kelompok di Dashboard (tanpa tombol aksi)
+    const dKelompok = getData('kelompok_bersama');
+    if(dKelompok.length > 0) {
+        htmlDash += `<div class="card" style="border: 2px solid #2c5364;"><b>🛒 BELANJA KELOMPOK</b><br><br><div class="table-wrap"><table style="width:100%; border-collapse:collapse;">` + renderTable(null, 'kelompok_bersama', true, false) + `</table></div></div>`;
+    }
+
+    // Rincian Belanja Masing-masing User di Dashboard (tanpa tombol aksi)
+    Object.keys(USERS).forEach(u => {
+        const d = getData(u);
+        if(d.length > 0) {
+            htmlDash += `<div class="card"><b>👤 USER: ${u.toUpperCase()}</b><br><br><div class="table-wrap"><table style="width:100%; border-collapse:collapse;">` + renderTable(null, u, false, false) + `</table></div></div>`;
+        }
+    });
+    document.getElementById('allUserData').innerHTML = htmlDash;
+  }
+
+  function switchTab(id, el) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+    renderAll();
+  }
+
+  function doLogin() {
+    const u = document.getElementById('inputUser').value.toLowerCase();
+    const p = document.getElementById('inputPass').value;
+    if(USERS[u] && USERS[u] === p) {
+      currentUser = u;
+      document.getElementById('loginPage').classList.remove('active');
+      document.getElementById('mainPage').classList.add('active');
+      document.getElementById('navUser').textContent = u;
+      
+      // Hapus pembatasan tab dashboard di sini, jadi semua user melihatnya.
+      createForm('formPribadi', 'prbd');
+      createForm('formKelompok', 'klmpk');
+      renderAll();
+    } else { document.getElementById('errMsg').style.display = 'block'; }
+  }
+
+  function doLogout() { location.reload(); }
+</script>
+</body>
+</html>
